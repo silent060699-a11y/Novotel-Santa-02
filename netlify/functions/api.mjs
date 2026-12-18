@@ -9,6 +9,12 @@ export const config = { path: "/api/*" };
 // true: bảng tiến độ hiện công khai ai tặng quà cho ai. Đổi thành false để ẩn.
 const SHOW_PAIRS = true;
 const N = PLAYERS.length;
+// Đọc mã quản trị: thử process.env trước, rồi tới Netlify.env
+const adminKey = () => {
+  let k = process.env.ADMIN_KEY;
+  if (!k && typeof Netlify !== "undefined" && Netlify.env) { try { k = Netlify.env.get("ADMIN_KEY"); } catch (e) {} }
+  return String(k || "").trim();
+};
 const store = getStore({ name: "santa", consistency: "strong" });
 const json = (o, s = 200) => Response.json(o, { status: s });
 const okIdx = (p) => Number.isInteger(p) && p >= 0 && p < N;
@@ -34,6 +40,9 @@ export default async (req) => {
   const url = new URL(req.url);
   const route = url.pathname.replace(/^\/api\//, "");
   try {
+    // Kiểm tra nhanh: máy chủ đã nhận ADMIN_KEY chưa (chỉ trả true/false, không lộ mã)
+    if (route === "health") return json({ adminKeySet: !!adminKey(), players: N });
+
     if (route === "players") return json({ players: PLAYERS });
 
     if (route === "me") {
@@ -97,7 +106,7 @@ export default async (req) => {
     }
 
     if (route === "results") {
-      const key = (process.env.ADMIN_KEY || "").trim();
+      const key = adminKey();
       if (!key) return json({ error: "no_key" }, 503);
       if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
       const st = await read();
@@ -107,7 +116,7 @@ export default async (req) => {
     }
 
     if (route === "reset") {
-      const key = (process.env.ADMIN_KEY || "").trim();
+      const key = adminKey();
       if (!key) return json({ error: "no_key" }, 503);
       if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
       await store.setJSON("state", { wishes: {}, draws: {} });
