@@ -321,7 +321,7 @@ textarea{resize:vertical;min-height:92px}
     </div>
     <div class="brand">Novotel Saigon Centre</div>
     <h1>Secret Santa 2026</h1>
-    <p class="lede">Chọn tên, đặt điều kiện cho người nhận quà của bạn, rồi bốc thăm xem bạn tặng ai nhé.</p>
+    <p class="lede">Chọn tên của bạn rồi bốc thăm xem bạn tặng quà cho ai nhé.</p>
   </header>
 
   <section class="card" aria-labelledby="t1">
@@ -334,7 +334,7 @@ textarea{resize:vertical;min-height:92px}
       <circle cx="19" cy="21" r="1.6" fill="#f0d598"/>
     </svg>
 
-    <div class="step" id="t1"><b>1</b>Tên và điều kiện của bạn</div>
+    <div class="step" id="t1"><b>1</b>Chọn tên của bạn</div>
     <label for="who-sel">Tên của bạn</label>
     <select id="who-sel"><option value="">Đang tải danh sách...</option></select>
     <p class="hint" id="who"></p>
@@ -357,7 +357,7 @@ textarea{resize:vertical;min-height:92px}
       <circle cx="16" cy="16" r="2.5" fill="#d9b46a"/>
     </svg>
 
-    <div class="step" id="t2"><b>2</b>Bốc thăm bí mật</div>
+    <div class="step" id="t2"><b>2</b>Bốc thăm may mắn</div>
     <p class="hint" style="margin-top:0">Mỗi người bốc một lần. Kết quả được khóa theo tên, vào lại vẫn thấy đúng người bạn đã bốc.</p>
 
     <!-- Hộp quà minh họa động -->
@@ -458,7 +458,7 @@ function updGo(){$("go").textContent=ST.drawn?"Xem lại kết quả":"Bốc th�
 function cnt(){$("cnt").textContent=$("wish").value.length}
 async function load(){var i=idx();if(i<0)return;var m=await api("me?p="+i);ST=m;
   if(m.myWish&&!$("wish").value){$("wish").value=m.myWish;cnt()}
-  $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm • "+m.wishCount+" người đã đặt điều kiện";
+  $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm";
   $("barI").style.width=(m.drawCount/PLAYERS.length*100)+"%";updGo()}
 function showRes(anim){$("rName").textContent=PLAYERS[ST.to];$("rLabel").textContent="Muốn nhận quà từ bạn, "+PLAYERS[ST.to]+" phải:";
   $("rWish").textContent=ST.myWish||"Bạn chưa lưu điều kiện. Hãy nhập ở bước 1 rồi bấm Lưu điều kiện.";
@@ -493,7 +493,7 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
 (async function(){try{PLAYERS=(await api("players")).players}catch(e){say("Không kết nối được máy chủ. Hãy tải lại trang.",1);return}
   sel.innerHTML='<option value="">Chọn tên của bạn</option>';
   PLAYERS.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;sel.appendChild(o)});
-  var f=PLAYERS.length+" người chơi. Bí mật và công bằng, đừng nói với ai nhé!";$("foot1").textContent=f;$("foot2").textContent=f;
+  var f=PLAYERS.length+" người chơi. Bốc thăm ngẫu nhiên và công bằng!";$("foot1").textContent=f;$("foot2").textContent=f;
   $("who").textContent="Chọn đúng tên của bạn và đừng bốc thay người khác nhé.";
   try{var s0=localStorage.getItem("santa-name");if(s0&&PLAYERS.indexOf(s0)>-1){sel.value=s0;load()}}catch(e){}
 })();
@@ -521,7 +521,7 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
     if(m.error)return false;
     ST=m;
     if(m.myWish&&!dirty&&!w.value){w.value=m.myWish;cnt()}
-    $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm • "+m.wishCount+" người đã đặt điều kiện";
+    $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm";
     $("barI").style.width=(m.drawCount/PLAYERS.length*100)+"%";updGo();return true;
   };
   w.oninput=function(){dirty=true;cnt()};
@@ -616,7 +616,7 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
 /* Bảng trạng thái người chơi */
 (function(){
   var box=document.createElement("aside");box.id="board";box.className="hide";
-  box.innerHTML='<h3>Tiến độ mọi người</h3><div class="sum"></div><table><thead><tr><th scope="col">Tên</th><th scope="col">Bốc thăm</th><th scope="col">Điều kiện</th></tr></thead><tbody></tbody></table>';
+  box.innerHTML='<h3>Ai tặng quà cho ai</h3><div class="sum"></div><table><thead><tr><th scope="col">Tên</th><th scope="col">Tặng quà cho</th></tr></thead><tbody></tbody></table>';
   $("draw").appendChild(box);
   var n=0;
   async function refresh(){
@@ -626,9 +626,9 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
       var tb=box.querySelector("tbody");tb.textContent="";var d=0,w=0;
       r.list.forEach(function(x){
         d+=x.drawn;w+=x.wished;var tr=tb.insertRow();
-        [x.name,x.drawn?"✅":"⏳",x.wished?"✅":"⏳"].forEach(function(t){tr.insertCell().textContent=t});
+        [x.name,x.drawn?"→ "+(x.to||"đã bốc"):"⏳ chưa bốc"].forEach(function(t){tr.insertCell().textContent=t});
       });
-      box.querySelector(".sum").textContent=d+"/"+r.list.length+" đã bốc • "+w+"/"+r.list.length+" đã ra điều kiện";
+      box.querySelector(".sum").textContent=d+"/"+r.list.length+" người đã bốc thăm";
       box.classList.remove("hide");
     }catch(e){}
   }
@@ -673,7 +673,7 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
     r.list.forEach(function(x){
       var d=el("div","","row");
       d.appendChild(el("b",x.name));d.appendChild(document.createTextNode(x.to?"  →  "+x.to:"  →  chưa bốc"));
-      d.appendChild(el("small","Điều kiện đã ra: "+(x.wish||"chưa có")));box.appendChild(d)});
+      box.appendChild(d)});
     box.classList.remove("hide");b.textContent="Ẩn kết quả quản trị";
   };
 })();
@@ -691,11 +691,11 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
 (function(){
   var v=document.createElement("div");v.id="rules";v.className="hide";
   v.innerHTML='<header class="mast"><div class="brand">Novotel Saigon Centre</div><h1>Thể lệ</h1><p class="lede">Đọc 1 phút là chơi được.</p></header>'
-  +'<section class="card"><h3>🎅 Secret Santa là gì?</h3><p>Mỗi người bí mật tặng quà cho <b>một</b> đồng nghiệp, và nhận quà từ <b>một</b> đồng nghiệp khác. Bạn biết mình tặng ai, nhưng không biết ai tặng mình.</p>'
-  +'<p class="ex"><b>Ví dụ:</b> Bạn bốc trúng Lan và viết “hát một bài”.<br>→ Bạn mua quà cho Lan.<br>→ Ngày trao quà, <b>Lan phải hát</b> thì mới được nhận quà.<br>→ Bạn <b>không</b> phải hát.</p></section>'
-  +'<section class="card"><h3>📱 Cách dùng web</h3><ol><li><b>Chọn tên của bạn</b> trong danh sách.</li><li><b>Viết điều kiện</b>: người được bạn tặng phải làm gì để nhận quà. Rồi bấm <b>Lưu điều kiện</b>.</li><li>Bấm <b>Bốc thăm ngẫu nhiên</b> để biết bạn tặng quà cho ai.</li><li><b>Chuẩn bị quà</b> cho người đó.</li><li>Bấm <b>Xem bạn phải làm gì để được nhận quà</b> để biết Santa của bạn yêu cầu gì. Nếu chưa thấy, quay lại sau.</li></ol></section>'
-  +'<section class="card"><h3>📜 Luật chơi</h3><ul><li>Mỗi người chỉ bốc <b>một lần</b>, không bốc lại được.</li><li>Không ai bốc trúng chính mình.</li><li>Chỉ chọn <b>tên của bạn</b>, không bốc hay xem thay người khác.</li><li><b>Giữ bí mật</b> người bạn tặng đến ngày trao quà.</li><li>Điều kiện nên vui, dễ làm, không làm ai khó xử.</li><li>Ban tổ chức xem được toàn bộ kết quả để tránh gian lận.</li></ul></section>'
-  +'<section class="card"><h3>❓ Hay hỏi</h3><p><b>Quên mình bốc trúng ai?</b><br>Chọn tên bạn rồi bấm “Xem lại kết quả”.</p><p><b>Muốn sửa điều kiện?</b><br>Sửa trong ô rồi bấm Lưu điều kiện lần nữa.</p><p><b>Máy đang hiện tên người khác?</b><br>Bấm “Không phải bạn? Đổi người chơi”.</p><p style="margin:0"><b>Ai đã bốc rồi?</b><br>Xem bảng “Tiến độ mọi người”.</p></section>'
+  +'<section class="card"><h3>🎅 Secret Santa là gì?</h3><p>Mỗi người bốc thăm ngẫu nhiên để tặng quà cho <b>một</b> đồng nghiệp, và nhận quà từ <b>một</b> đồng nghiệp khác.</p>'
+  +'<p class="ex"><b>Ví dụ:</b> Bạn bốc trúng Lan.<br>→ Bạn chuẩn bị một món quà cho Lan.<br>→ Đến ngày trao quà, bạn tặng quà cho Lan.</p></section>'
+  +'<section class="card"><h3>📱 Cách dùng web</h3><ol><li><b>Chọn tên của bạn</b> trong danh sách.</li><li>Bấm <b>Bốc thăm ngẫu nhiên</b>, chờ hộp quà quay để biết bạn tặng quà cho ai.</li><li><b>Chuẩn bị quà</b> cho người đó.</li><li>Xem bảng <b>Ai tặng quà cho ai</b> để theo dõi mọi người.</li></ol></section>'
+  +'<section class="card"><h3>📜 Luật chơi</h3><ul><li>Mỗi người chỉ bốc <b>một lần</b>, không bốc lại được.</li><li>Không ai bốc trúng chính mình.</li><li>Chỉ chọn <b>tên của bạn</b>, không bốc thay người khác.</li></ul></section>'
+  +'<section class="card"><h3>❓ Hay hỏi</h3><p><b>Quên mình bốc trúng ai?</b><br>Chọn tên bạn rồi bấm “Xem lại kết quả”.</p><p><b>Máy đang hiện tên người khác?</b><br>Bấm “Không phải bạn? Đổi người chơi”.</p><p style="margin:0"><b>Ai đã bốc rồi?</b><br>Xem bảng “Ai tặng quà cho ai”.</p></section>'
   +'<a class="btn gold" href="#draw">Tôi hiểu rồi, vào chơi 🎁</a>';
   document.querySelector(".wrap").appendChild(v);
   var p=document.createElement("p");p.className="nav";
@@ -710,6 +710,83 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
   addEventListener("hashchange",go);
   try{if(!location.hash&&!localStorage.getItem("santa-rules"))history.replaceState(null,"","#rules")}catch(e){}
   go();
+})();
+</script>
+<style>
+label[for="wish"],#wish,.count,#save,#mine,#mineBox{display:none!important}
+#board td:last-child,#board th:last-child{text-align:left}
+#board td:last-child{font-weight:600;color:var(--rose)}
+#reel{margin:14px 0 0;text-align:center}
+.reel-gift{font-size:64px;line-height:1;display:inline-block;animation:rgshake .5s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+@keyframes rgshake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(10deg) scale(1.1)}60%{transform:rotate(-8deg) scale(1.08)}80%{transform:rotate(6deg) scale(1.04)}}
+.reel-win{position:relative;margin:12px auto 0;max-width:340px;height:76px;display:grid;place-items:center;overflow:hidden;
+  background:var(--paper);border:2px solid var(--gold);border-radius:18px;box-shadow:inset 0 0 0 4px rgba(217,180,106,.18),0 10px 24px -12px rgba(74,11,23,.5)}
+.reel-win::before,.reel-win::after{content:"";position:absolute;left:0;right:0;height:18px;pointer-events:none;z-index:1}
+.reel-win::before{top:0;background:linear-gradient(var(--paper),transparent)}
+.reel-win::after{bottom:0;background:linear-gradient(transparent,var(--paper))}
+#reelName{font-family:var(--serif);font-weight:800;font-size:clamp(20px,6vw,27px);line-height:1.15;color:var(--rose);padding:0 14px;word-break:break-word;animation:rtick .14s ease-out}
+#reelName.tk{animation:rtick .14s ease-out}
+@keyframes rtick{0%{transform:translateY(-70%);opacity:.2}100%{transform:none;opacity:1}}
+#reel.land .reel-win{animation:rland .9s ease-out both;border-color:var(--rose)}
+#reel.land #reelName{animation:none}
+@keyframes rland{0%{transform:scale(1)}30%{transform:scale(1.1);box-shadow:0 0 0 6px rgba(217,180,106,.55),0 0 34px rgba(244,223,169,.9)}100%{transform:scale(1.03);box-shadow:0 0 0 3px rgba(217,180,106,.6),0 0 24px rgba(244,223,169,.7)}}
+#reel.land .reel-gift{animation:none;transform:scale(1.15)}
+.reel-hint{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--pine)}
+.cf.big{width:10px;height:15px}
+@media(prefers-reduced-motion:reduce){.reel-gift,#reelName,#reel.land .reel-win{animation:none!important}}
+</style>
+<script>
+/* Hiệu ứng bốc thăm: hộp quà rung, tên chạy nhanh rồi chậm dần và dừng đúng người */
+(function(){
+  var reel=document.createElement("div");reel.id="reel";reel.className="hide";reel.setAttribute("aria-hidden","true");
+  reel.innerHTML='<div class="reel-gift">🎁</div><div class="reel-win"><span id="reelName"></span></div><p class="reel-hint" id="reelHint">Đang bốc thăm...</p>';
+  $("go").after(reel);
+  var rn=$("reelName"),hint=$("reelHint");
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function tick(t){rn.textContent=t;rn.classList.remove("tk");void rn.offsetWidth;rn.classList.add("tk")}
+  burstConfetti=function(){
+    var box=$("confetti");if(!box||still)return;
+    var colors=["#f0d598","#d9b46a","#b82339","#fffaf0","#2b6b53","#e25763"];box.innerHTML="";
+    for(var i=0;i<90;i++){
+      var c=document.createElement("div");c.className="cf"+(i%3?"":" big");
+      c.style.left=(5+Math.random()*90)+"%";c.style.top=(8+Math.random()*30)+"%";
+      c.style.background=colors[i%colors.length];
+      c.style.animationDelay=(Math.random()*0.45).toFixed(2)+"s";
+      c.style.animationDuration=(1.6+Math.random()*1.2).toFixed(2)+"s";
+      box.appendChild(c);
+    }
+    setTimeout(function(){box.innerHTML=""},3400);
+  };
+  function stop(){reel.classList.add("hide");reel.classList.remove("land");$("go").classList.remove("hide");$("giftIcon").classList.remove("hide")}
+  $("go").onclick=async function(){
+    var i=idx();if(i<0){sel.focus();say("Hãy chọn tên của bạn trước.",1);return}
+    var b=$("go");b.disabled=true;sel.disabled=true;say("");
+    try{
+      if(!(await load())){say("Chưa tải được dữ liệu. Hãy thử lại.",1);return}
+      if(ST.drawn){showRes(false);return}
+      var req=api("draw",{p:i}).catch(function(){return {error:"net"}});
+      $("giftIcon").classList.add("hide");b.classList.add("hide");
+      reel.classList.remove("hide","land");hint.textContent="Đang bốc thăm...";
+      var pool=[];PLAYERS.forEach(function(n,k){if(k!==i)pool.push(k)});
+      var done=false;req.then(function(){done=true});
+      var d=55,t0=Date.now(),last=-1;
+      if(still){tick("...");await req}
+      else while(true){
+        var k;do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last&&pool.length>1);
+        last=k;tick(PLAYERS[k]);await sleep(d);d=Math.min(d*1.1,420);
+        if(done&&Date.now()-t0>2600&&d>=300)break;
+      }
+      var r=await req;
+      if(r.error){stop();say(r.error==="net"?"Chưa bốc được. Hãy kiểm tra mạng và thử lại.":"Chưa bốc được: "+r.error,1);return}
+      if(!(await load())||!ST.drawn){stop();say("Đã gửi nhưng chưa tải được kết quả. Hãy bấm lại.",1);return}
+      tick(PLAYERS[ST.to]);reel.classList.add("land");hint.textContent="🎉 Chúc mừng! Bạn sẽ tặng quà cho...";
+      await sleep(still?300:1300);
+      reel.classList.add("hide");reel.classList.remove("land");
+      showRes(true);
+    }catch(e){stop();say("Chưa bốc được. Hãy thử lại.",1)}
+    finally{b.disabled=false;sel.disabled=false}
+  };
 })();
 </script>
 </body>
