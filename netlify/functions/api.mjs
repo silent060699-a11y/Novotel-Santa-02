@@ -6,8 +6,9 @@ const PLAYERS = ["Mr. Phạm Sơn Tùng","Mr. Lâm Duy Hoàng","Mr. Thái Phư�
 // =============================================================================
 
 export const config = { path: "/api/*" };
-// true: bảng tiến độ hiện công khai ai tặng quà cho ai. Đổi thành false để ẩn.
-const SHOW_PAIRS = true;
+// false: bảng tiến độ CHỈ cho biết ai đã/chưa bốc, máy chủ không gửi tên người nhận ra ngoài (giữ bí mật).
+// true: hiện công khai ai tặng quà cho ai.
+const SHOW_PAIRS = false;
 const N = PLAYERS.length;
 
 // Đọc mã quản trị: thử process.env trước, rồi tới Netlify.env
@@ -63,12 +64,15 @@ function normalize(st) {
 }
 
 // Đọc-sửa-ghi an toàn khi nhiều người bấm cùng lúc:
-// - ghi có điều kiện (etag), nếu có người ghi trước thì đọc lại và làm lại
+// - ghi có điều kiện (etag): nếu có người ghi trước thì đọc lại và làm lại, không bao giờ ghi đè mất dữ liệu của người khác
 // - chờ ngẫu nhiên giữa các lần thử để mọi người không đụng nhau liên tục
 // - nếu không có gì thay đổi thì không ghi (giảm tranh chấp)
+// - dừng trước khi Netlify cắt hàm (10 giây) để trả lỗi "busy" gọn gàng, trình duyệt sẽ tự thử lại
+// LƯU Ý: cần @netlify/blobs >= 10 (bản 8.x bỏ qua onlyIfMatch/onlyIfNew nên ghi đè lẫn nhau => mất lượt bốc).
+const MAX_TRIES = 60, DEADLINE_MS = 8000;
 async function update(fn) {
-  const MAX = 14;
-  for (let i = 0; i < MAX; i++) {
+  const t0 = Date.now();
+  for (let i = 0; i < MAX_TRIES && Date.now() - t0 < DEADLINE_MS; i++) {
     const r = await withRetry(() => store.getWithMetadata("state", { type: "json" }));
     const st = normalize(r ? r.data : null);
     const out = fn(st);
@@ -76,8 +80,14 @@ async function update(fn) {
     if (out && out.skip) { delete out.skip; return out; }
     const opts = r && r.etag ? { onlyIfMatch: r.etag } : { onlyIfNew: true };
     const w = await withRetry(() => store.setJSON("state", st, opts));
-    if (!w || w.modified !== false) return out;
-    await sleep(15 + Math.random() * 45 * (i + 1));
+    if (w && w.modified === true) return out;      // ghi thành công, chắc chắn không đè ai
+    if (w && w.modified === false) {                // có người ghi trước mình: đọc lại và làm lại
+      await sleep(10 + Math.random() * Math.min(60 * (i + 1), 450));
+      continue;
+    }
+    // Thư viện không trả về "modified" => bản cũ, không có ghi có điều kiện. Dừng để khỏi mất dữ liệu âm thầm.
+    console.error("@netlify/blobs quá cũ: setJSON không hỗ trợ onlyIfMatch/onlyIfNew. Hãy dùng bản >= 10.");
+    return { error: "no_cas" };
   }
   return { error: "busy" };
 }
@@ -99,6 +109,12 @@ export default async (req) => {
         out.drawCount = Object.keys(st.draws).length;
         out.wishCount = Object.keys(st.wishes).length;
         out.ms = Date.now() - t0;
+        // Tự kiểm tra ghi có điều kiện: casOk phải là true thì mới an toàn khi nhiều người bốc cùng lúc
+        await store.delete("cas-test");
+        const a = await store.setJSON("cas-test", { x: 1 }, { onlyIfNew: true });
+        const b = await store.setJSON("cas-test", { x: 2 }, { onlyIfNew: true });
+        out.casOk = a?.modified === true && b?.modified === false;
+        await store.delete("cas-test");
       }
       return json(out);
     }
