@@ -736,10 +736,10 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
 @media(min-width:1100px){#draw{position:relative}#board{position:absolute;top:0;left:calc(100% + 20px);width:288px;margin:0}}
 </style>
 <script>
-/* Bảng trạng thái người chơi */
+/* Bảng tình trạng bốc thăm: chỉ hiện ai đã bốc, KHÔNG hiện người nhận quà */
 (function(){
   var box=document.createElement("aside");box.id="board";box.className="hide";
-  box.innerHTML='<h3>Ai tặng quà cho ai</h3><div class="sum"></div><table><thead><tr><th scope="col">Tên</th><th scope="col">Tặng quà cho</th></tr></thead><tbody></tbody></table>';
+  box.innerHTML='<h3>Tình trạng bốc thăm</h3><div class="sum"></div><table><thead><tr><th scope="col">Tên</th><th scope="col">Trạng thái</th></tr></thead><tbody></tbody></table>';
   $("draw").appendChild(box);
   var n=0;
   // force=true: thêm tham số để bỏ qua bản lưu tạm vài giây của máy chủ, dùng ngay sau khi chính mình bốc/lưu
@@ -750,7 +750,8 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
       var tb=box.querySelector("tbody");tb.textContent="";var d=0,w=0;
       r.list.forEach(function(x){
         d+=x.drawn;w+=x.wished;var tr=tb.insertRow();
-        [x.name,x.drawn?"→ "+(x.to||"đã bốc"):"⏳ chưa bốc"].forEach(function(t){tr.insertCell().textContent=t});
+        [x.name,x.drawn?"✅ đã bốc":"⏳ chưa bốc"].forEach(function(t){tr.insertCell().textContent=t});
+        if(x.drawn)tr.lastChild.style.color="var(--pine)";
       });
       box.querySelector(".sum").textContent=d+"/"+r.list.length+" người đã bốc thăm";
       box.classList.remove("hide");
@@ -820,9 +821,9 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
   v.innerHTML='<header class="mast"><div class="brand">Novotel Saigon Centre</div><h1>Thể lệ</h1><p class="lede">Đọc 1 phút là chơi được.</p></header>'
   +'<section class="card"><h3>🎅 Secret Santa là gì?</h3><p>Mỗi người bốc thăm ngẫu nhiên để tặng quà cho <b>một</b> đồng nghiệp, và nhận quà từ <b>một</b> đồng nghiệp khác.</p>'
   +'<p class="ex"><b>Ví dụ:</b> Bạn bốc trúng Lan.<br>→ Bạn chuẩn bị một món quà cho Lan.<br>→ Đến ngày trao quà, bạn tặng quà cho Lan.</p></section>'
-  +'<section class="card"><h3>📱 Cách dùng web</h3><ol><li><b>Chọn tên của bạn</b> trong danh sách.</li><li>Bấm <b>Bốc thăm ngẫu nhiên</b>, chờ hộp quà quay để biết bạn tặng quà cho ai.</li><li><b>Chuẩn bị quà</b> cho người đó.</li><li>Xem bảng <b>Ai tặng quà cho ai</b> để theo dõi mọi người.</li></ol></section>'
-  +'<section class="card"><h3>📜 Luật chơi</h3><ul><li>Mỗi người chỉ bốc <b>một lần</b>, không bốc lại được.</li><li>Không ai bốc trúng chính mình.</li><li>Chỉ chọn <b>tên của bạn</b>, không bốc thay người khác.</li></ul></section>'
-  +'<section class="card"><h3>❓ Hay hỏi</h3><p><b>Quên mình bốc trúng ai?</b><br>Chọn tên bạn rồi bấm “Xem lại kết quả”.</p><p><b>Máy đang hiện tên người khác?</b><br>Bấm “Không phải bạn? Đổi người chơi”.</p><p style="margin:0"><b>Ai đã bốc rồi?</b><br>Xem bảng “Ai tặng quà cho ai”.</p></section>'
+  +'<section class="card"><h3>📱 Cách dùng web</h3><ol><li><b>Chọn tên của bạn</b> trong danh sách.</li><li>Bấm <b>Bốc thăm ngẫu nhiên</b>, chờ hộp quà quay để biết bạn tặng quà cho ai.</li><li><b>Chuẩn bị quà</b> cho người đó và giữ bí mật đến ngày trao quà.</li><li>Xem bảng <b>Tình trạng bốc thăm</b> để biết ai đã bốc.</li></ol></section>'
+  +'<section class="card"><h3>📜 Luật chơi</h3><ul><li>Mỗi người chỉ bốc <b>một lần</b>, không bốc lại được.</li><li>Không ai bốc trúng chính mình.</li><li>Chỉ chọn <b>tên của bạn</b>, không bốc thay người khác.</li><li>Kết quả là <b>bí mật</b>, chỉ bạn biết mình tặng quà cho ai.</li></ul></section>'
+  +'<section class="card"><h3>❓ Hay hỏi</h3><p><b>Quên mình bốc trúng ai?</b><br>Chọn tên bạn rồi bấm “Xem lại kết quả”.</p><p><b>Máy đang hiện tên người khác?</b><br>Bấm “Không phải bạn? Đổi người chơi”.</p><p style="margin:0"><b>Ai đã bốc rồi?</b><br>Xem bảng “Tình trạng bốc thăm”.</p></section>'
   +'<a class="btn gold" href="#draw">Tôi hiểu rồi, vào chơi 🎁</a>';
   document.querySelector(".wrap").appendChild(v);
   var p=document.createElement("p");p.className="nav";
@@ -842,7 +843,7 @@ $("reset").dataset.on=location.hash==="#admin"?"1":"";route();
 <style>
 label[for="wish"],#wish,.count,#save,#mine,#mineBox{display:none!important}
 #board td:last-child,#board th:last-child{text-align:left}
-#board td:last-child{font-weight:600;color:var(--rose)}
+#board td:last-child{font-weight:600;color:var(--mute)}
 #giftIcon{cursor:pointer}
 /* ===== HIỆU ỨNG MỞ QUÀ ĐIỆN ẢNH (GIFT REVEAL OVERLAY) ===== */
 #giftModal{
