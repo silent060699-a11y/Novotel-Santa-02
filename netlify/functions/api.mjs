@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs";
 import { randomInt } from "node:crypto";
 
 // ===== DANH SÁCH NGƯỜI CHƠI (không đổi thứ tự sau khi đã có người chơi) =====
-const PLAYERS = ["Nguyễn Chí Thanh","Nguyễn Khắc Nhật Huy","Ngô Nguyên Lộc","Phạm Thị Kiều Oanh","Trần Thị Kim Tiền","Tô Quang Trung","Nguyễn Thị Thúy Hương","Lê Hoàng Long","Nguyễn Trần Khánh Linh","Nguyễn Thị Hoàng Thơ","Hoàng Khánh Huyền","Trần Hà Mai Trúc","Vũ Anh Thư"];
+const PLAYERS = ["Mr. Phạm Sơn Tùng","Mr. Lâm Duy Hoàng","Mr. Thái Phước Vũ","Ms. Lê Thị Quỳnh Thảo","Ms. Đỗ Thị Hòa","Ms. Trần Thị Bích Hằng","Mr. Nguyễn Hữu Chiến","Mr. Tô Quang Trung","Mr. Nguyễn Văn Bảo","Mr. Lê Duy Cường","Ms. Vương Cẩm Tú","Mr. Phạm Văn Lộc","Mr. Nguyễn Thế Anh","Mr. Nguyễn Đức Thông"];
 // =============================================================================
 
 export const config = { path: "/api/*" };
