@@ -1066,5 +1066,63 @@ $("go").onclick=async function(){
   };
 })();
 </script>
+
+<!-- ===== NHẠC GIÁNG SINH (file christmas.mp3 cùng thư mục với index.html) ===== -->
+<audio id="xmasAudio" src="christmas.mp3" loop preload="none"></audio>
+<button type="button" id="musicBtn" class="off" aria-pressed="false" aria-label="Bật nhạc Giáng sinh" title="Nhạc Giáng sinh">🔇</button>
+<style>
+#musicBtn{
+  position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;
+  width:48px;height:48px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;font-size:22px;line-height:1;padding:0;
+  background:linear-gradient(180deg,var(--rose-light),var(--rose));color:var(--ivory);
+  border:2px solid var(--gold);box-shadow:0 8px 20px -6px rgba(0,0,0,.6);
+  transition:transform .12s
+}
+#musicBtn:active{transform:scale(.94)}
+#musicBtn.off{background:rgba(43,5,14,.85);animation:musicPulse 2.4s ease-in-out infinite}
+@keyframes musicPulse{0%,100%{box-shadow:0 8px 20px -6px rgba(0,0,0,.6),0 0 0 0 rgba(244,223,169,.55)}50%{box-shadow:0 8px 20px -6px rgba(0,0,0,.6),0 0 0 9px rgba(244,223,169,0)}}
+@media(prefers-reduced-motion:reduce){#musicBtn.off{animation:none}}
+@media print{#musicBtn{display:none}}
+</style>
+<script>
+(function(){
+  var au=document.getElementById("xmasAudio"),btn=document.getElementById("musicBtn"),pref="on",want=false;
+  try{pref=localStorage.getItem("santa-music")||"on"}catch(e){}
+  au.volume=.55;
+  function ui(on){
+    btn.textContent=on?"🎵":"🔇";btn.classList.toggle("off",!on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.setAttribute("aria-label",on?"Tắt nhạc Giáng sinh":"Bật nhạc Giáng sinh");
+  }
+  function play(){
+    want=true;
+    var p=au.play();
+    if(p&&p.then)p.then(function(){ui(true)},function(){want=false;ui(false)});
+    else ui(true);
+  }
+  function pause(){want=false;au.pause();ui(false)}
+  btn.onclick=function(){
+    if(!au.paused){pause();pref="off"}else{play();pref="on"}
+    try{localStorage.setItem("santa-music",pref)}catch(e){}
+  };
+  // Trình duyệt chỉ cho phát nhạc sau khi người dùng chạm vào trang
+  function first(e){
+    document.removeEventListener("pointerdown",first,true);document.removeEventListener("keydown",first,true);
+    if(e.target&&e.target.closest&&e.target.closest("#musicBtn"))return;
+    if(pref!=="off")play();
+  }
+  document.addEventListener("pointerdown",first,true);
+  document.addEventListener("keydown",first,true);
+  // Tạm dừng khi chuyển tab / khóa màn hình, quay lại thì phát tiếp
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){if(!au.paused)au.pause()}
+    else if(want)au.play().catch(function(){});
+  });
+  // Không tìm thấy file nhạc thì ẩn nút
+  au.addEventListener("error",function(){btn.style.display="none"});
+  ui(false);
+})();
+</script>
 </body>
 </html>
