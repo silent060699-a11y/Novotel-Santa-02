@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 
 // ===== DANH SÁCH NGƯỜI CHƠI (không đổi thứ tự sau khi đã có người chơi) =====
 const PLAYERS = ["Mr. Phạm Sơn Tùng","Mr. Lâm Duy Hoàng","Mr. Thái Phước Vũ","Ms. Lê Thị Quỳnh Thảo","Ms. Đỗ Thị Hòa","Ms. Trần Thị Bích Hằng","Mr. Nguyễn Hữu Chiến","Mr. Tô Quang Trung","Mr. Nguyễn Văn Bảo","Mr. Lê Duy Cường","Ms. Vương Cẩm Tú","Mr. Phạm Văn Lộc","Mr. Nguyễn Thế Anh","Mr. Nguyễn Đức Thông"];
@@ -17,6 +17,15 @@ const adminKey = () => {
 };
 const store = getStore({ name: "santa", consistency: "strong" });
 const json = (o, s = 200) => Response.json(o, { status: s });
+// Mã quản trị lưu dưới dạng băm SHA-256 (không ghi thẳng mật khẩu). Biến ADMIN_KEY của Netlify, nếu có, vẫn dùng được.
+const ADMIN_HASH = "32d6ef105063103c4487a53bc7b6f18e7b37b43deacf2457e5e4faa745341f7d";
+const sha256 = (t) => createHash("sha256").update(String(t)).digest("hex");
+function adminDenied(k) {
+  const key = adminKey(), given = String(k || "").trim();
+  if (!key && !ADMIN_HASH) return json({ error: "no_key" }, 503);
+  if ((key && given === key) || (ADMIN_HASH && sha256(given) === ADMIN_HASH)) return null;
+  return json({ error: "forbidden" }, 403);
+}
 const okIdx = (p) => Number.isInteger(p) && p >= 0 && p < N;
 
 // Đọc-sửa-ghi an toàn: nếu hai người bấm cùng lúc thì thử lại
@@ -41,7 +50,7 @@ export default async (req) => {
   const route = url.pathname.replace(/^\/api\//, "");
   try {
     // Kiểm tra nhanh: máy chủ đã nhận ADMIN_KEY chưa (chỉ trả true/false, không lộ mã)
-    if (route === "health") return json({ adminKeySet: !!adminKey(), players: N });
+    if (route === "health") return json({ adminKeySet: !!adminKey(), adminHashSet: !!ADMIN_HASH, players: N });
 
     if (route === "players") return json({ players: PLAYERS });
 
@@ -106,9 +115,8 @@ export default async (req) => {
     }
 
     if (route === "results") {
-      const key = adminKey();
-      if (!key) return json({ error: "no_key" }, 503);
-      if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
+      const denied = adminDenied(body.key);
+      if (denied) return denied;
       const st = await read();
       return json({ ok: true, list: PLAYERS.map((name, i) => ({
         name, to: st.draws[i] !== undefined ? PLAYERS[st.draws[i]] : null, wish: st.wishes[i] || "",
@@ -116,9 +124,8 @@ export default async (req) => {
     }
 
     if (route === "reset") {
-      const key = adminKey();
-      if (!key) return json({ error: "no_key" }, 503);
-      if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
+      const denied = adminDenied(body.key);
+      if (denied) return denied;
       await store.setJSON("state", { wishes: {}, draws: {} });
       return json({ ok: true });
     }
