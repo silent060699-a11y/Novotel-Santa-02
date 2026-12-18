@@ -6,6 +6,8 @@ const PLAYERS = ["Mr. Phạm Sơn Tùng","Mr. Lâm Duy Hoàng","Mr. Thái Phư�
 // =============================================================================
 
 export const config = { path: "/api/*" };
+// true: bảng tiến độ hiện công khai ai tặng quà cho ai. Đổi thành false để ẩn.
+const SHOW_PAIRS = true;
 const N = PLAYERS.length;
 const store = getStore({ name: "santa", consistency: "strong" });
 const json = (o, s = 200) => Response.json(o, { status: s });
@@ -54,6 +56,7 @@ export default async (req) => {
       const st = await read();
       return json({ list: PLAYERS.map((name, i) => ({
         name, drawn: st.draws[i] !== undefined, wished: !!st.wishes[i],
+        to: SHOW_PAIRS && st.draws[i] !== undefined ? PLAYERS[st.draws[i]] : null,
       })) });
     }
 
