@@ -131,6 +131,9 @@ export default async (req) => {
     }
     return json({ error: "notfound" }, 404);
   } catch (e) {
-    return json({ error: "server" }, 500);
+    // Ghi lỗi thật vào Function log của Netlify và trả về trong "detail" để dễ tìm nguyên nhân
+    const detail = String((e && e.message) || e);
+    console.error("api error on route '" + route + "':", e);
+    return json({ error: "server", detail }, 500);
   }
 };
