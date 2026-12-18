@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Secret Santa 2026 – Novotel Saigon Centre</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap">
+<style>
+:root{
+  --wine:#4a0b17;--wine2:#2b050e;--rose:#8b172c;--rose-light:#a82039;
+  --gold:#d9b46a;--gold2:#f4dfa9;--ivory:#fcf5e8;--paper:#fffdf7;
+  --ink:#2b0c12;--mute:#7a6858;--line:#e5d6b8;--pine:#1c4d3b;--pine-light:#2b6b53;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;box-sizing:border-box
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;font-family:var(--sans);color:var(--ivory);line-height:1.55;
+  background:radial-gradient(ellipse at 50% -5%,#88182e 0,var(--wine) 46%,var(--wine2) 100%) fixed;
+  padding:max(20px,env(safe-area-inset-top,0px)) 16px max(34px,env(safe-area-inset-bottom,0px));
+  overflow-x:hidden
+}
+
+/* Họa tiết sao vàng lấp lánh nền */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.38;
+  background-image:
+    radial-gradient(circle,rgba(244,223,169,.6) 0 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(244,223,169,.35) 0 1.2px,transparent 2px);
+  background-size:66px 66px,104px 104px;background-position:0 0,33px 52px;
+  z-index:0
+}
+
+/* Hiệu ứng tuyết rơi nhẹ */
+.snow-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{
+  position:absolute;top:-12px;border-radius:50%;background:rgba(255,250,240,.75);
+  box-shadow:0 0 6px rgba(255,250,240,.5);animation:fall linear infinite
+}
+@keyframes fall{
+  0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:0}
+  10%{opacity:.85}
+  90%{opacity:.7}
+  100%{transform:translateY(105vh) translateX(28px) rotate(360deg);opacity:0}
+}
+
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto}
+.hide{display:none!important}
+a{color:var(--gold2);text-decoration-color:rgba(244,223,169,.5);text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+
+/* Header + Minh họa Santa dễ thương */
+.mast{text-align:center;padding:6px 4px 20px}
+.hero-art{
+  position:relative;width:124px;height:124px;margin:0 auto 12px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,rgba(244,223,169,.28),rgba(217,180,106,.06) 70%);
+  box-shadow:0 0 0 1px rgba(217,180,106,.45),0 12px 30px -10px rgba(0,0,0,.55);
+  animation:floaty 4s ease-in-out infinite
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero-art svg{width:96px;height:96px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.sparkle{position:absolute;color:var(--gold2);font-size:16px;animation:twinkle 2.6s ease-in-out infinite}
+.sp1{top:6px;right:8px;animation-delay:0s}
+.sp2{bottom:10px;left:4px;font-size:13px;animation-delay:.9s}
+.sp3{top:26px;left:-2px;font-size:11px;animation-delay:1.6s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
+
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)
+}
+.brand::before,.brand::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h1{
+  font-family:var(--serif);font-weight:800;font-size:clamp(38px,11.5vw,52px);
+  line-height:1.06;margin:10px 0 8px;color:var(--ivory);letter-spacing:-.01em;
+  text-shadow:0 4px 16px rgba(0,0,0,.35)
+}
+.lede{margin:0 auto;max-width:34ch;color:#eddcc2;font-size:15px;line-height:1.5}
+
+/* Thẻ nội dung (Card) */
+.card{
+  position:relative;background:var(--ivory);color:var(--ink);
+  border-radius:24px;padding:22px 20px 22px;margin-bottom:16px;
+  box-shadow:0 20px 44px -18px rgba(0,0,0,.62),0 0 0 1px rgba(217,180,106,.55) inset;
+  overflow:hidden
+}
+.card::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--pine),var(--gold),var(--rose),var(--gold),var(--pine));
+  opacity:.9
+}
+.card-deco{position:absolute;top:14px;right:16px;width:28px;height:28px;opacity:.85;pointer-events:none}
+
+.step{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--serif);font-weight:700;font-size:21px;margin:2px 0 14px;padding-right:28px
+}
+.step b{
+  flex:none;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(145deg,var(--rose-light),var(--rose));
+  color:var(--ivory);display:grid;place-items:center;font:700 15px var(--sans);
+  box-shadow:0 3px 8px rgba(139,23,44,.35)
+}
+
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 6px;color:#4a1a22}
+select,textarea{
+  width:100%;font:inherit;font-size:15.5px;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--line);border-radius:14px;
+  padding:13px 14px;transition:border-color .15s,box-shadow .15s
+}
+select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,106,.28)}
+select:disabled{background:#f3ead7;color:var(--ink);opacity:1}
+textarea{resize:vertical;min-height:92px}
+.count{text-align:right;font-size:12px;color:var(--mute);margin-top:4px}
+.hint{font-size:13.5px;color:var(--mute);margin:8px 0 0;line-height:1.45}
+
+/* Nút bấm */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;font:600 16px var(--sans);border:0;border-radius:14px;
+  padding:15px 16px;margin-top:14px;cursor:pointer;
+  background:linear-gradient(180deg,var(--rose-light),var(--rose));
+  color:var(--ivory);box-shadow:0 6px 16px -6px rgba(122,20,39,.65);
+  transition:transform .12s,filter .12s,box-shadow .12s
+}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}
+.btn.gold{
+  background:linear-gradient(180deg,#f0d598,var(--gold));
+  color:var(--ink);font-weight:700;
+  box-shadow:0 6px 16px -6px rgba(168,125,42,.55)
+}
+.btn.gold:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+.link{
+  display:block;margin:14px auto 0;background:none;border:0;
+  font:500 14.5px var(--sans);color:var(--rose);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px
+}
+#msg{min-height:20px;margin:10px 0 0;font-size:13.5px;color:var(--pine);font-weight:600;text-align:center}
+#msg.err{color:#b3261e}
+
+/* Hộp quà minh họa trước khi bốc */
+.gift-preview{
+  margin:14px auto 4px;width:86px;height:86px;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(217,180,106,.24),transparent 70%);
+  border-radius:50%;animation:wiggle 3.2s ease-in-out infinite
+}
+@keyframes wiggle{
+  0%,82%,100%{transform:rotate(0deg)}
+  86%{transform:rotate(-8deg) scale(1.05)}
+  90%{transform:rotate(7deg) scale(1.05)}
+  94%{transform:rotate(-4deg)}
+  98%{transform:rotate(2deg)}
+}
+
+.note{
+  margin-top:12px;padding:14px 16px;border-radius:14px;
+  background:#f4ebda;border-left:4px solid var(--pine);
+  font-size:15px;white-space:pre-wrap;word-break:break-word
+}
+.note small{display:block;color:var(--pine);font-weight:600;font-size:12.5px;margin-bottom:4px}
+
+/* Thẻ quà kết quả (Gift Tag) */
+#res{margin-top:18px}
+.tag{
+  position:relative;margin:34px auto 6px;max-width:340px;
+  background:var(--paper);border:1.5px solid var(--gold);
+  border-radius:10px 10px 22px 22px;padding:44px 22px 26px;text-align:center;
+  box-shadow:0 16px 32px -14px rgba(74,11,23,.48);
+  transform-origin:50% -30px;
+  background-image:radial-gradient(rgba(217,180,106,.16) 1px,transparent 1px);
+  background-size:14px 14px
+}
+.tag::before{
+  content:"";position:absolute;left:50%;top:14px;width:16px;height:16px;margin-left:-8px;
+  border-radius:50%;background:var(--ivory);border:1.5px solid var(--gold);
+  box-shadow:inset 0 0 0 3px var(--paper)
+}
+.tag::after{
+  content:"";position:absolute;left:50%;top:-34px;width:2.5px;height:48px;margin-left:-1.25px;
+  background:linear-gradient(var(--rose),#b52540)
+}
+.tag-bow{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:48px;height:28px;pointer-events:none}
+.tag-k{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:500}
+.tag-name{
+  margin:0 0 18px;font-family:var(--serif);font-weight:800;
+  font-size:clamp(28px,8vw,36px);line-height:1.15;color:var(--rose);word-break:break-word
+}
+.tag-cond{
+  background:rgba(243,234,215,.6);border:1px dashed var(--gold);
+  border-radius:12px;padding:12px 14px;text-align:left
+}
+.tag-cond span{display:block;font-size:12.5px;font-weight:600;color:var(--pine);margin-bottom:4px}
+.tag-cond p{margin:0;font-size:15.5px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+#res.drop .tag{animation:swing 1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes swing{
+  0%{transform:translateY(-26px) rotate(-9deg);opacity:0}
+  45%{opacity:1}60%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}100%{transform:none}
+}
+
+/* Thanh tiến độ */
+.prog{margin:8px 4px 0;text-align:center;color:#eddcc2;font-size:13.5px}
+.bar{height:7px;border-radius:99px;background:rgba(240,216,162,.22);overflow:hidden;margin-bottom:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
+.foot{margin:16px 0 0;text-align:center;color:var(--gold2);font-size:13.5px;font-weight:500}
+.nav{margin-top:12px;text-align:center;font-size:14px}
+#reset{color:var(--gold2)}
+
+/* Poster QR */
+.poster{
+  position:relative;background:radial-gradient(circle at 50% 0%,#7a1427 0,var(--wine) 60%);
+  border:2px solid var(--gold);border-radius:28px;
+  outline:1px solid rgba(217,180,106,.55);outline-offset:-12px;
+  padding:36px 22px 30px;text-align:center;
+  box-shadow:0 24px 50px -20px rgba(0,0,0,.7)
+}
+.p-k{
+  margin:0;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--gold);border-radius:99px;padding:6px 18px;
+  font-size:13px;font-weight:600;color:var(--gold2);background:rgba(0,0,0,.18)
+}
+.poster h2{font-family:var(--serif);font-weight:800;font-size:clamp(36px,11vw,48px);line-height:1.08;margin:16px 0 6px}
+.p-h{margin:0;color:var(--gold2);font-weight:600;font-size:16px;letter-spacing:.04em}
+.p-s{margin:12px auto 22px;max-width:30ch;color:#eddcc2;font-size:15px}
+.qrbox{
+  position:relative;display:inline-block;background:#fff;
+  border:3px solid var(--gold);border-radius:22px;padding:18px;margin-bottom:18px;
+  box-shadow:0 12px 28px -10px rgba(0,0,0,.5)
+}
+#qr canvas,#qr img{display:block}
+.gift{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:54px;height:54px;border-radius:50%;background:#fff;
+  border:2.5px solid var(--rose);display:grid;place-items:center;font-size:26px;
+  box-shadow:0 4px 10px rgba(0,0,0,.18)
+}
+.url{
+  display:inline-block;max-width:100%;border:1px solid rgba(217,180,106,.7);
+  border-radius:99px;padding:9px 18px;font-weight:600;font-size:13.5px;
+  word-break:break-all;background:rgba(0,0,0,.2)
+}
+
+/* Pháo giấy confetti */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:cfall 1.8s ease-out forwards}
+@keyframes cfall{
+  0%{transform:translateY(0) rotate(0deg) scale(.6);opacity:1}
+  100%{transform:translateY(65vh) rotate(640deg) scale(1);opacity:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #res.drop .tag,.hero-art,.gift-preview,.flake,.sparkle,.cf{animation:none!important}
+  .bar i,.btn{transition:none}
+}
+@media print{
+  body{background:var(--wine)}
+  body::before,.snow-layer,.nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="snow-layer" id="snow" aria-hidden="true"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<main class="wrap">
+
+<div id="draw">
+  <header class="mast">
+    <!-- Minh họa Ông già Noel dễ thương -->
+    <div class="hero-art" aria-hidden="true">
+      <span class="sparkle sp1">✦</span>
+      <span class="sparkle sp2">✧</span>
+      <span class="sparkle sp3">✦</span>
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Lá thông phía sau -->
+        <path d="M22 68C12 60 12 46 22 40C24 52 28 60 36 66Z" fill="#1c4d3b"/>
+        <path d="M98 68C108 60 108 46 98 40C96 52 92 60 84 66Z" fill="#1c4d3b"/>
+        <!-- Quả mọng -->
+        <circle cx="23" cy="64" r="4" fill="#d63a4f"/>
+        <circle cx="97" cy="64" r="4" fill="#d63a4f"/>
+        <!-- Thân áo đỏ -->
+        <path d="M28 106C28 84 42 74 60 74C78 74 92 84 92 106Z" fill="#b82339"/>
+        <rect x="55" y="76" width="10" height="30" fill="#fffaf0"/>
+        <rect x="29" y="92" width="62" height="7" rx="3" fill="#2b0c12"/>
+        <rect x="53" y="90" width="14" height="11" rx="2.5" fill="#f0d598"/>
+        <!-- Khuôn mặt -->
+        <circle cx="60" cy="54" r="21" fill="#ffd9c4"/>
+        <!-- Má hồng -->
+        <ellipse cx="47" cy="58" rx="4.5" ry="2.8" fill="#f5a2a8" opacity=".75"/>
+        <ellipse cx="73" cy="58" rx="4.5" ry="2.8" fill="#f5a2a8" opacity=".75"/>
+        <!-- Râu trắng bông xù -->
+        <path d="M36 56C35 72 46 84 60 84C74 84 85 72 84 56C78 60 70 62 60 62C50 62 42 60 36 56Z" fill="#fffaf0"/>
+        <!-- Mắt cười -->
+        <circle cx="52" cy="52" r="2.6" fill="#2b0c12"/>
+        <circle cx="68" cy="52" r="2.6" fill="#2b0c12"/>
+        <circle cx="53" cy="51" r=".9" fill="#fff"/>
+        <circle cx="69" cy="51" r=".9" fill="#fff"/>
+        <!-- Mũi tròn đỏ -->
+        <circle cx="60" cy="57" r="4" fill="#e25763"/>
+        <!-- Ria mép -->
+        <path d="M60 61C55 61 50 65 48 63C47 68 55 70 60 65C65 70 73 68 72 63C70 65 65 61 60 61Z" fill="#fff"/>
+        <!-- Mũ Noel -->
+        <path d="M35 42C36 22 54 14 74 20C82 22 89 30 92 38C82 32 70 30 58 34Z" fill="#b82339"/>
+        <rect x="33" y="38" width="54" height="10" rx="5" fill="#fffaf0"/>
+        <circle cx="92" cy="39" r="7" fill="#fffaf0"/>
+        <!-- Hộp quà nhỏ bên tay -->
+        <g transform="translate(76,74) rotate(8)">
+          <rect x="0" y="6" width="24" height="20" rx="3" fill="#f0d598"/>
+          <rect x="-2" y="2" width="28" height="6" rx="2" fill="#d9b46a"/>
+          <rect x="10" y="2" width="4" height="24" fill="#b82339"/>
+          <path d="M12 2C8 -4 2 0 10 2ZM12 2C16 -4 22 0 14 2Z" fill="#b82339"/>
+        </g>
+      </svg>
+    </div>
+    <div class="brand">Novotel Saigon Centre</div>
+    <h1>Secret Santa 2026</h1>
+    <p class="lede">Chọn tên, đặt điều kiện cho người nhận quà của bạn, rồi bốc thăm xem bạn tặng ai nhé.</p>
+  </header>
+
+  <section class="card" aria-labelledby="t1">
+    <!-- Icon cây thông trang trí góc thẻ -->
+    <svg class="card-deco" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 3L7 15h5l-6 10h20l-6-10h5L16 3z" fill="#1c4d3b"/>
+      <rect x="14" y="25" width="4" height="4" rx="1" fill="#7a5337"/>
+      <circle cx="16" cy="3" r="2.2" fill="#d9b46a"/>
+      <circle cx="13" cy="18" r="1.6" fill="#d63a4f"/>
+      <circle cx="19" cy="21" r="1.6" fill="#f0d598"/>
+    </svg>
+
+    <div class="step" id="t1"><b>1</b>Tên và điều kiện của bạn</div>
+    <label for="who-sel">Tên của bạn</label>
+    <select id="who-sel"><option value="">Đang tải danh sách...</option></select>
+    <p class="hint" id="who"></p>
+    <label for="wish">Người được bạn tặng quà phải làm gì để nhận quà?</label>
+    <textarea id="wish" maxlength="300" placeholder="Ví dụ: hát một bài, chụp ảnh selfie cùng tôi, mời tôi ly cà phê..."></textarea>
+    <div class="count"><span id="cnt">0</span>/300</div>
+    <button class="btn" id="save">Lưu điều kiện</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <!-- Icon bông tuyết trang trí góc thẻ -->
+    <svg class="card-deco" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke="#d9b46a" stroke-width="2" stroke-linecap="round">
+        <line x1="16" y1="4" x2="16" y2="28"/>
+        <line x1="4" y1="16" x2="28" y2="16"/>
+        <line x1="7.5" y1="7.5" x2="24.5" y2="24.5"/>
+        <line x1="24.5" y1="7.5" x2="7.5" y2="24.5"/>
+      </g>
+      <circle cx="16" cy="16" r="2.5" fill="#d9b46a"/>
+    </svg>
+
+    <div class="step" id="t2"><b>2</b>Bốc thăm bí mật</div>
+    <p class="hint" style="margin-top:0">Mỗi người bốc một lần. Kết quả được khóa theo tên, vào lại vẫn thấy đúng người bạn đã bốc.</p>
+
+    <!-- Hộp quà minh họa động -->
+    <div class="gift-preview" id="giftIcon" aria-hidden="true">
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none">
+        <rect x="14" y="34" width="52" height="36" rx="6" fill="#8b172c"/>
+        <rect x="10" y="24" width="60" height="14" rx="4" fill="#b82339"/>
+        <rect x="35" y="24" width="10" height="46" fill="#f0d598"/>
+        <rect x="14" y="46" width="52" height="8" fill="#d9b46a" opacity=".9"/>
+        <path d="M40 24C30 8 18 16 28 24H40ZM40 24C50 8 62 16 52 24H40Z" fill="#f0d598"/>
+        <circle cx="40" cy="24" r="4.5" fill="#d9b46a"/>
+      </svg>
+    </div>
+
+    <button class="btn gold" id="go">Bốc thăm ngẫu nhiên</button>
+    <div id="res" class="hide" aria-live="polite">
+      <div class="tag">
+        <!-- Nơ ruy băng trên thẻ quà -->
+        <svg class="tag-bow" viewBox="0 0 56 32" fill="none" aria-hidden="true">
+          <path d="M28 16C18 4 6 10 14 20C18 24 24 20 28 16Z" fill="#b82339"/>
+          <path d="M28 16C38 4 50 10 42 20C38 24 32 20 28 16Z" fill="#b82339"/>
+          <circle cx="28" cy="16" r="4.5" fill="#d9b46a"/>
+        </svg>
+        <p class="tag-k">Bạn sẽ tặng quà cho</p>
+        <p class="tag-name" id="rName"></p>
+        <p style="margin:0;font-size:15.5px">🎁 Việc của bạn: chuẩn bị một món quà cho người này.</p>
+        <div class="tag-cond hide">
+          <span id="rLabel"></span>
+          <p id="rWish"></p>
+        </div>
+      </div>
+      <button class="link" id="hideBtn">Ẩn kết quả</button>
+    </div>
+    <button class="link" id="mine">Xem bạn phải làm gì để được nhận quà</button>
+    <div class="note hide" id="mineBox">
+      <small>Muốn nhận quà từ Santa bí mật, bạn phải:</small>
+      <span id="mineTxt"></span>
+    </div>
+  </section>
+
+  <div class="prog"><div class="bar"><i id="barI"></i></div><span id="prog"></span></div>
+  <button class="link hide" id="reset">Đặt lại toàn bộ (quản trị)</button>
+  <p class="foot" id="foot1"></p>
+  <p class="nav"><a href="#poster">Poster và mã QR</a></p>
+</div>
+
+<div id="poster" class="hide">
+  <div class="poster">
+    <p class="p-k">Trao đổi quà Giáng sinh</p>
+    <h2>Secret Santa 2026</h2>
+    <p class="p-h">Novotel Saigon Centre</p>
+    <p class="p-s">Quét mã để chọn tên và bốc thăm người nhận quà của bạn</p>
+    <div class="qrbox"><div id="qr"></div><div class="gift">🎁</div></div><br>
+    <div class="url" id="urlShow"></div>
+    <p class="foot" id="foot2"></p>
+  </div>
+  <p class="nav"><a href="#draw">Về trang bốc thăm</a></p>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Tạo tuyết rơi nền nhẹ nhàng
+(function(){
+  var s=document.getElementById("snow");
+  if(!s||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(var i=0;i<22;i++){
+    var f=document.createElement("div");f.className="flake";
+    var sz=(Math.random()*3.5+2).toFixed(1);
+    f.style.cssText="left:"+Math.random()*100+"%;width:"+sz+"px;height:"+sz+"px;animation-duration:"+(Math.random()*8+7).toFixed(1)+"s;animation-delay:"+(Math.random()*10).toFixed(1)+"s";
+    s.appendChild(f);
+  }
+})();
+
+// Hiệu ứng pháo giấy khi bốc thăm lần đầu
+function burstConfetti(){
+  var box=document.getElementById("confetti");
+  if(!box||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#f0d598","#d9b46a","#b82339","#fffaf0","#2b6b53"];
+  box.innerHTML="";
+  for(var i=0;i<36;i++){
+    var c=document.createElement("div");c.className="cf";
+    c.style.left=(15+Math.random()*70)+"%";
+    c.style.top=(18+Math.random()*20)+"%";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDelay=(Math.random()*0.25).toFixed(2)+"s";
+    box.appendChild(c);
+  }
+  setTimeout(function(){box.innerHTML=""},2200);
+}
+
+var PLAYERS=[],$=function(i){return document.getElementById(i)},sel=$("who-sel"),ST={drawn:false};
+async function api(path,body){var r=await fetch("/api/"+path,{method:body?"POST":"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});return r.json()}
+function say(t,err){var m=$("msg");m.textContent=t;m.className=err?"err":""}
+function idx(){return PLAYERS.indexOf(sel.value)}
+function updGo(){$("go").textContent=ST.drawn?"Xem lại kết quả":"Bốc thăm ngẫu nhiên"}
+function cnt(){$("cnt").textContent=$("wish").value.length}
+async function load(){var i=idx();if(i<0)return;var m=await api("me?p="+i);ST=m;
+  if(m.myWish&&!$("wish").value){$("wish").value=m.myWish;cnt()}
+  $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm • "+m.wishCount+" người đã đặt điều kiện";
+  $("barI").style.width=(m.drawCount/PLAYERS.length*100)+"%";updGo()}
+function showRes(anim){$("rName").textContent=PLAYERS[ST.to];$("rLabel").textContent="Muốn nhận quà từ bạn, "+PLAYERS[ST.to]+" phải:";
+  $("rWish").textContent=ST.myWish||"Bạn chưa lưu điều kiện. Hãy nhập ở bước 1 rồi bấm Lưu điều kiện.";
+  var r=$("res");r.classList.remove("hide","drop");
+  $("giftIcon").classList.add("hide");
+  if(anim){void r.offsetWidth;r.classList.add("drop");burstConfetti()}
+  $("go").classList.add("hide")}
+sel.onchange=function(){$("mineBox").classList.add("hide");$("res").classList.add("hide");$("giftIcon").classList.remove("hide");$("go").classList.remove("hide");$("wish").value="";cnt();say("");
+  try{localStorage.setItem("santa-name",sel.value)}catch(e){}load()};
+$("wish").oninput=cnt;
+$("save").onclick=async function(){var w=$("wish").value.trim();if(idx()<0){sel.focus();say("Hãy chọn tên của bạn trước.",1);return}if(!w){$("wish").focus();say("Hãy nhập điều kiện của bạn.",1);return}
+  var b=$("save");b.disabled=true;
+  try{var r=await api("wish",{p:idx(),wish:w});if(r.ok){say("Đã lưu điều kiện. Bạn có thể sửa và lưu lại bất cứ lúc nào.");load()}else say("Chưa lưu được. Hãy thử lại.",1)}catch(e){say("Chưa lưu được. Hãy kiểm tra kết nối mạng và thử lại.",1)}
+  b.disabled=false};
+$("go").onclick=async function(){var i=idx();if(i<0){sel.focus();say("Hãy chọn tên của bạn trước.",1);return}
+  var b=$("go"),first=!ST.drawn;b.disabled=true;
+  try{say("Đang bốc thăm...");var r=await api("draw",{p:i});if(r.error){say("Chưa bốc được. Hãy thử lại.",1);b.disabled=false;return}
+    say("");await load();showRes(first)}catch(e){say("Chưa bốc được. Hãy kiểm tra kết nối mạng và thử lại.",1)}
+  b.disabled=false};
+$("mine").onclick=async function(){if(idx()<0){say("Hãy chọn tên của bạn trước.",1);return}await load();$("mineBox").classList.remove("hide");
+  $("mineTxt").textContent=ST.santaWish===null?"Santa của bạn chưa bốc thăm. Hãy quay lại sau.":(ST.santaWish||"Santa của bạn chưa đặt điều kiện. Hãy quay lại sau.")};
+$("hideBtn").onclick=function(){$("mineBox").classList.add("hide");$("res").classList.add("hide");$("giftIcon").classList.remove("hide");$("go").classList.remove("hide")};
+$("reset").onclick=async function(){var k=window.prompt("Mã quản trị:");if(!k)return;if(!window.confirm("Xóa toàn bộ điều kiện và kết quả bốc thăm?"))return;
+  var r=await api("reset",{key:k});say(r.ok?"Đã đặt lại toàn bộ.":"Sai mã quản trị.",!r.ok);if(r.ok){ST={drawn:false};$("res").classList.add("hide");$("giftIcon").classList.remove("hide");$("go").classList.remove("hide");$("wish").value="";cnt();load()}};
+function mkQR(u){$("qr").innerHTML="";$("urlShow").textContent=u;
+  if(window.QRCode)new QRCode($("qr"),{text:u,width:220,height:220,colorDark:"#14402c",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}
+function route(){var p=location.hash==="#poster";$("poster").classList.toggle("hide",!p);$("draw").classList.toggle("hide",p);
+  $("reset").classList.toggle("hide",location.hash!=="#admin"&&!($("reset").dataset.on));
+  if(p)mkQR(location.href.split("#")[0])}
+window.addEventListener("hashchange",function(){$("reset").dataset.on=location.hash==="#admin"?"1":"";route()});
+$("reset").dataset.on=location.hash==="#admin"?"1":"";route();
+(async function(){try{PLAYERS=(await api("players")).players}catch(e){say("Không kết nối được máy chủ. Hãy tải lại trang.",1);return}
+  sel.innerHTML='<option value="">Chọn tên của bạn</option>';
+  PLAYERS.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;sel.appendChild(o)});
+  var f=PLAYERS.length+" người chơi. Bí mật và công bằng, đừng nói với ai nhé!";$("foot1").textContent=f;$("foot2").textContent=f;
+  $("who").textContent="Chọn đúng tên của bạn và đừng bốc thay người khác nhé.";
+  try{var s0=localStorage.getItem("santa-name");if(s0&&PLAYERS.indexOf(s0)>-1){sel.value=s0;load()}}catch(e){}
+})();
+</script>
+<script>
+/* Bản vá lỗi nhập/lưu điều kiện */
+(function(){
+  var dirty=false, seq=0, prev=sel.value, w=$("wish");
+  api=async function(path,body){
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
+    try{
+      var r=await fetch("/api/"+path,{method:body?"POST":"GET",cache:"no-store",signal:c.signal,
+        headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+      var d=null;try{d=await r.json()}catch(e){}
+      if(!d){var x=new Error("Máy chủ trả về dữ liệu không hợp lệ (mã "+r.status+")");x.server=1;throw x}
+      if(!r.ok&&!d.error)d.error="HTTP "+r.status;
+      return d;
+    }finally{clearTimeout(t)}
+  };
+  function why(e){return e&&e.server?e.message:e&&e.name==="AbortError"?"Máy chủ phản hồi quá lâu":"Kiểm tra kết nối mạng"}
+  load=async function(){
+    var i=idx();if(i<0)return false;var my=++seq,m;
+    try{m=await api("me?p="+i)}catch(e){return false}
+    if(my!==seq||i!==idx())return false;
+    if(m.error)return false;
+    ST=m;
+    if(m.myWish&&!dirty&&!w.value){w.value=m.myWish;cnt()}
+    $("prog").textContent=m.drawCount+"/"+PLAYERS.length+" người đã bốc thăm • "+m.wishCount+" người đã đặt điều kiện";
+    $("barI").style.width=(m.drawCount/PLAYERS.length*100)+"%";updGo();return true;
+  };
+  w.oninput=function(){dirty=true;cnt()};
+  sel.addEventListener("focus",function(){prev=sel.value});
+  sel.onchange=function(){
+    var keep=!prev&&dirty;
+    prev=sel.value;seq++;ST={drawn:false};updGo();
+    $("mineBox").classList.add("hide");$("res").classList.add("hide");
+    $("giftIcon").classList.remove("hide");$("go").classList.remove("hide");
+    if(!keep){w.value="";dirty=false}
+    cnt();say("");
+    try{localStorage.setItem("santa-name",sel.value)}catch(e){}
+    load();
+  };
+  async function save(){
+    var i=idx(),v=w.value.trim();
+    if(i<0){sel.focus();say("Hãy chọn tên của bạn trước.",1);return false}
+    if(!v){w.focus();say("Hãy nhập điều kiện của bạn.",1);return false}
+    var b=$("save");b.disabled=true;sel.disabled=true;w.readOnly=true;say("Đang lưu...");
+    try{
+      var r=await api("wish",{p:i,wish:v});
+      if(!r.ok){say("Chưa lưu được: "+(r.error||"máy chủ từ chối"),1);return false}
+      dirty=false;ST.myWish=v;say("Đã lưu điều kiện. Bạn có thể sửa và lưu lại bất cứ lúc nào.");
+      load();return true;
+    }catch(e){say("Chưa lưu được. "+why(e)+".",1);return false}
+    finally{b.disabled=false;sel.disabled=false;w.readOnly=false}
+  }
+  $("save").onclick=save;
+  $("go").onclick=async function(){
+    if(idx()<0){sel.focus();say("Hãy chọn tên của bạn trước.",1);return}
+    if(dirty&&w.value.trim()&&!(await save()))return;
+    var b=$("go"),i=idx();b.disabled=true;sel.disabled=true;
+    try{
+      say("Đang bốc thăm...");
+      if(!(await load())){say("Chưa tải được dữ liệu. Hãy thử lại.",1);return}
+      var first=!ST.drawn,r=await api("draw",{p:i});
+      if(r.error){say("Chưa bốc được: "+r.error,1);return}
+      if(!(await load())||!ST.drawn){say("Đã gửi nhưng chưa tải được kết quả. Hãy bấm lại.",1);return}
+      say("");showRes(first);
+    }catch(e){say("Chưa bốc được. "+why(e)+".",1)}
+    finally{b.disabled=false;sel.disabled=false}
+  };
+  $("mine").onclick=async function(){
+    if(idx()<0){say("Hãy chọn tên của bạn trước.",1);return}
+    var ok=await load();$("mineBox").classList.remove("hide");
+    $("mineTxt").textContent=!ok?"Chưa tải được. Hãy thử lại.":ST.santaWish==null?"Santa của bạn chưa bốc thăm. Hãy quay lại sau.":(ST.santaWish||"Santa của bạn chưa đặt điều kiện. Hãy quay lại sau.");
+  };
+  var oldReset=$("reset").onclick;
+  $("reset").onclick=async function(){dirty=false;await oldReset()};
+  var st=document.createElement("style");
+  st.textContent="select,textarea{font-size:16px}";
+  document.head.appendChild(st);
+})();
+</script>
+<script>
+/* Thông báo đã bốc thăm + đổi người chơi */
+(function(){
+  var n=document.createElement("div");
+  n.className="note hide";n.id="done";n.setAttribute("role","status");
+  $("who").after(n);
+  var b=document.createElement("button");
+  b.type="button";b.className="link hide";b.id="switch";b.textContent="Không phải bạn? Đổi người chơi";
+  n.after(b);
+  var old=updGo;
+  updGo=function(){
+    old();
+    var on=!!sel.value&&!!ST.drawn;
+    n.classList.toggle("hide",!on);
+    n.textContent=on?"✅ "+sel.value+" đã bốc thăm rồi.\nNếu là bạn, bấm “Xem lại kết quả”. Nếu không, hãy đổi sang tên của bạn.":"";
+    b.classList.toggle("hide",!sel.value);
+  };
+  b.onclick=function(){
+    if(sel.disabled)return;
+    sel.value="";sel.onchange();
+    try{localStorage.removeItem("santa-name")}catch(e){}
+    $("rName").textContent="";$("rWish").textContent="";$("mineTxt").textContent="";
+    window.scrollTo(0,0);
+  };
+})();
+</script>
+<style>
+#board{margin-top:16px;background:var(--ivory);color:var(--ink);border-radius:24px;padding:18px 16px;box-shadow:0 20px 44px -18px rgba(0,0,0,.62),0 0 0 1px rgba(217,180,106,.55) inset}
+#board h3{font-family:var(--serif);font-size:19px;margin:0 0 4px;text-align:center}
+#board table{width:100%;border-collapse:collapse;font-size:13px}
+#board th{font-size:11.5px;color:var(--mute);font-weight:600;padding:6px 2px}
+#board td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}
+#board th:first-child,#board td:first-child{text-align:left}
+#board .sum{text-align:center;font-size:12px;color:var(--pine);font-weight:600}
+@media(min-width:1100px){#draw{position:relative}#board{position:absolute;top:0;left:calc(100% + 20px);width:288px;margin:0}}
+</style>
+<script>
+/* Bảng trạng thái người chơi */
+(function(){
+  var box=document.createElement("aside");box.id="board";box.className="hide";
+  box.innerHTML='<h3>Tiến độ mọi người</h3><div class="sum"></div><table><thead><tr><th scope="col">Tên</th><th scope="col">Bốc thăm</th><th scope="col">Điều kiện</th></tr></thead><tbody></tbody></table>';
+  $("draw").appendChild(box);
+  var n=0;
+  async function refresh(){
+    var my=++n;
+    try{
+      var r=await api("status");if(my!==n||!r.list)return;
+      var tb=box.querySelector("tbody");tb.textContent="";var d=0,w=0;
+      r.list.forEach(function(x){
+        d+=x.drawn;w+=x.wished;var tr=tb.insertRow();
+        [x.name,x.drawn?"✅":"⏳",x.wished?"✅":"⏳"].forEach(function(t){tr.insertCell().textContent=t});
+      });
+      box.querySelector(".sum").textContent=d+"/"+r.list.length+" đã bốc • "+w+"/"+r.list.length+" đã ra điều kiện";
+      box.classList.remove("hide");
+    }catch(e){}
+  }
+  var old=api;
+  api=async function(path,body){var r=await old(path,body);if(body)refresh();return r};
+  refresh();
+  setInterval(function(){if(!document.hidden)refresh()},15000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+})();
+</script>
+<style>
+#admRes{margin-top:14px;background:var(--ivory);color:var(--ink);border-radius:20px;padding:16px}
+#admRes h3{font-family:var(--serif);font-size:19px;margin:0 0 8px;text-align:center}
+#admRes .row{padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#admRes .row small{display:block;color:var(--mute)}
+#admRes .chk{font-size:13px;font-weight:600;text-align:center;margin:0 0 8px}
+</style>
+<script>
+/* Quản trị: xem toàn bộ kết quả */
+(function(){
+  var b=document.createElement("button");b.type="button";b.className="link";b.id="admBtn";b.style.color="var(--gold2)";
+  b.textContent="Xem toàn bộ kết quả (quản trị)";
+  var box=document.createElement("div");box.id="admRes";box.className="hide";
+  $("reset").before(b,box);
+  var p=document.createElement("p");p.className="foot hide";p.setAttribute("role","alert");box.after(p);
+  function close(){box.classList.add("hide");box.textContent="";b.textContent="Xem toàn bộ kết quả (quản trị)"}
+  function show(){var on=location.hash==="#admin";b.classList.toggle("hide",!on);p.classList.add("hide");if(!on)close()}
+  addEventListener("hashchange",show);show();
+  function el(t,x,c){var e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e}
+  b.onclick=async function(){
+    if(!box.classList.contains("hide")){close();return}
+    var k=prompt("Mã quản trị:");if(!k)return;
+    p.classList.add("hide");
+    var r;try{r=await api("results",{key:k})}catch(e){r={}}
+    if(!r.ok){p.textContent=r.error==="forbidden"?"Sai mã quản trị.":"Chưa tải được kết quả. Hãy thử lại.";p.classList.remove("hide");return}
+    box.textContent="";box.appendChild(el("h3","Toàn bộ kết quả"));
+    var seen={},bad=[],n=0;
+    r.list.forEach(function(x){if(!x.to)return;n++;
+      if(x.to===x.name)bad.push(x.name+" bốc trúng chính mình");
+      if(seen[x.to])bad.push(x.to+" bị 2 người cùng tặng");seen[x.to]=1});
+    box.appendChild(el("p",bad.length?"⚠️ "+bad.join("; "):"✅ "+n+"/"+r.list.length+" đã bốc, không ai trúng mình, không ai bị trùng","chk"));
+    r.list.forEach(function(x){
+      var d=el("div","","row");
+      d.appendChild(el("b",x.name));d.appendChild(document.createTextNode(x.to?"  →  "+x.to:"  →  chưa bốc"));
+      d.appendChild(el("small","Điều kiện đã ra: "+(x.wish||"chưa có")));box.appendChild(d)});
+    box.classList.remove("hide");b.textContent="Ẩn kết quả quản trị";
+  };
+})();
+</script>
+<style>
+#rules .card h3{font-family:var(--serif);font-size:20px;margin:0 0 10px}
+#rules .card p,#rules .card li{font-size:15px;margin:0 0 10px}
+#rules .card ol,#rules .card ul{margin:0;padding-left:22px}
+#rules .ex{background:#f4ebda;border-left:4px solid var(--pine);border-radius:14px;padding:12px 14px;margin:0!important}
+#rulesBtn{color:var(--gold2)}
+#rules .btn{text-decoration:none;margin:0}
+</style>
+<script>
+/* Trang thể lệ */
+(function(){
+  var v=document.createElement("div");v.id="rules";v.className="hide";
+  v.innerHTML='<header class="mast"><div class="brand">Novotel Saigon Centre</div><h1>Thể lệ</h1><p class="lede">Đọc 1 phút là chơi được.</p></header>'
+  +'<section class="card"><h3>🎅 Secret Santa là gì?</h3><p>Mỗi người bí mật tặng quà cho <b>một</b> đồng nghiệp, và nhận quà từ <b>một</b> đồng nghiệp khác. Bạn biết mình tặng ai, nhưng không biết ai tặng mình.</p>'
+  +'<p class="ex"><b>Ví dụ:</b> Bạn bốc trúng Lan và viết “hát một bài”.<br>→ Bạn mua quà cho Lan.<br>→ Ngày trao quà, <b>Lan phải hát</b> thì mới được nhận quà.<br>→ Bạn <b>không</b> phải hát.</p></section>'
+  +'<section class="card"><h3>📱 Cách dùng web</h3><ol><li><b>Chọn tên của bạn</b> trong danh sách.</li><li><b>Viết điều kiện</b>: người được bạn tặng phải làm gì để nhận quà. Rồi bấm <b>Lưu điều kiện</b>.</li><li>Bấm <b>Bốc thăm ngẫu nhiên</b> để biết bạn tặng quà cho ai.</li><li><b>Chuẩn bị quà</b> cho người đó.</li><li>Bấm <b>Xem bạn phải làm gì để được nhận quà</b> để biết Santa của bạn yêu cầu gì. Nếu chưa thấy, quay lại sau.</li></ol></section>'
+  +'<section class="card"><h3>📜 Luật chơi</h3><ul><li>Mỗi người chỉ bốc <b>một lần</b>, không bốc lại được.</li><li>Không ai bốc trúng chính mình.</li><li>Chỉ chọn <b>tên của bạn</b>, không bốc hay xem thay người khác.</li><li><b>Giữ bí mật</b> người bạn tặng đến ngày trao quà.</li><li>Điều kiện nên vui, dễ làm, không làm ai khó xử.</li><li>Ban tổ chức xem được toàn bộ kết quả để tránh gian lận.</li></ul></section>'
+  +'<section class="card"><h3>❓ Hay hỏi</h3><p><b>Quên mình bốc trúng ai?</b><br>Chọn tên bạn rồi bấm “Xem lại kết quả”.</p><p><b>Muốn sửa điều kiện?</b><br>Sửa trong ô rồi bấm Lưu điều kiện lần nữa.</p><p><b>Máy đang hiện tên người khác?</b><br>Bấm “Không phải bạn? Đổi người chơi”.</p><p style="margin:0"><b>Ai đã bốc rồi?</b><br>Xem bảng “Tiến độ mọi người”.</p></section>'
+  +'<a class="btn gold" href="#draw">Tôi hiểu rồi, vào chơi 🎁</a>';
+  document.querySelector(".wrap").appendChild(v);
+  var p=document.createElement("p");p.className="nav";
+  p.innerHTML='<a id="rulesBtn" href="#rules">📖 Thể lệ và cách chơi</a>';
+  p.style.margin="12px 0 0";
+  document.querySelector("#draw .mast").appendChild(p);
+  function go(){
+    var on=location.hash==="#rules";v.classList.toggle("hide",!on);
+    if(on){$("draw").classList.add("hide");$("poster").classList.add("hide");scrollTo(0,0);
+      try{localStorage.setItem("santa-rules","1")}catch(e){}}
+  }
+  addEventListener("hashchange",go);
+  try{if(!location.hash&&!localStorage.getItem("santa-rules"))history.replaceState(null,"","#rules")}catch(e){}
+  go();
+})();
+</script>
+</body>
+</html>

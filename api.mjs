@@ -1,0 +1,115 @@
+import { getStore } from "@netlify/blobs";
+import { randomInt } from "node:crypto";
+
+// ===== DANH SÁCH NGƯỜI CHƠI (không đổi thứ tự sau khi đã có người chơi) =====
+const PLAYERS = ["Nguyễn Chí Thanh","Nguyễn Khắc Nhật Huy","Ngô Nguyên Lộc","Phạm Thị Kiều Oanh","Trần Thị Kim Tiền","Tô Quang Trung","Nguyễn Thị Thúy Hương","Lê Hoàng Long","Nguyễn Trần Khánh Linh","Nguyễn Thị Hoàng Thơ","Hoàng Khánh Huyền","Trần Hà Mai Trúc","Vũ Anh Thư"];
+// =============================================================================
+
+export const config = { path: "/api/*" };
+const N = PLAYERS.length;
+const store = getStore({ name: "santa", consistency: "strong" });
+const json = (o, s = 200) => Response.json(o, { status: s });
+const okIdx = (p) => Number.isInteger(p) && p >= 0 && p < N;
+
+// Đọc-sửa-ghi an toàn: nếu hai người bấm cùng lúc thì thử lại
+async function update(fn) {
+  for (let i = 0; i < 10; i++) {
+    const r = await store.getWithMetadata("state", { type: "json" });
+    const st = r ? r.data : { wishes: {}, draws: {} };
+    const out = fn(st);
+    if (out && out.error) return out;
+    const opts = r && r.etag ? { onlyIfMatch: r.etag } : { onlyIfNew: true };
+    const w = await store.setJSON("state", st, opts);
+    if (!w || w.modified !== false) return out;
+  }
+  return { error: "busy" };
+}
+async function read() {
+  return (await store.get("state", { type: "json" })) || { wishes: {}, draws: {} };
+}
+
+export default async (req) => {
+  const url = new URL(req.url);
+  const route = url.pathname.replace(/^\/api\//, "");
+  try {
+    if (route === "players") return json({ players: PLAYERS });
+
+    if (route === "me") {
+      const p = parseInt(url.searchParams.get("p"), 10);
+      if (!okIdx(p)) return json({ error: "bad" }, 400);
+      const st = await read();
+      const giver = Object.keys(st.draws).find((g) => st.draws[g] === p);
+      return json({
+        drawn: st.draws[p] !== undefined,
+        to: st.draws[p] ?? null,
+        myWish: st.wishes[p] || "",
+        santaWish: giver !== undefined ? st.wishes[giver] || "" : null,
+        wishCount: Object.keys(st.wishes).length,
+        drawCount: Object.keys(st.draws).length,
+      });
+    }
+
+    // Bảng trạng thái: chỉ trả về đã/chưa, không lộ ai tặng ai hay nội dung điều kiện
+    if (route === "status") {
+      const st = await read();
+      return json({ list: PLAYERS.map((name, i) => ({
+        name, drawn: st.draws[i] !== undefined, wished: !!st.wishes[i],
+      })) });
+    }
+
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    const body = await req.json().catch(() => ({}));
+
+    if (route === "wish") {
+      const p = body.p, wish = String(body.wish || "").trim().slice(0, 300);
+      if (!okIdx(p) || !wish) return json({ error: "bad" }, 400);
+      const r = await update((st) => { st.wishes[p] = wish; return { ok: true }; });
+      return json(r, r.error ? 503 : 200);
+    }
+
+    if (route === "draw") {
+      const g = body.p;
+      if (!okIdx(g)) return json({ error: "bad" }, 400);
+      const r = await update((st) => {
+        if (st.draws[g] !== undefined) return { to: st.draws[g] };
+        const taken = new Set(Object.values(st.draws));
+        const avail = [];
+        for (let i = 0; i < N; i++) {
+          if (i === g || taken.has(i)) continue;
+          // tránh kẹt: không để người bốc cuối chỉ còn lại chính mình
+          const GL = [], RL = [];
+          for (let j = 0; j < N; j++) {
+            if (j !== g && st.draws[j] === undefined) GL.push(j);
+            if (j !== i && !taken.has(j)) RL.push(j);
+          }
+          if (GL.length === 1 && RL.length === 1 && GL[0] === RL[0]) continue;
+          avail.push(i);
+        }
+        if (!avail.length) return { error: "none" };
+        const to = avail[randomInt(avail.length)];
+        st.draws[g] = to;
+        return { to };
+      });
+      return json(r, r.error ? 503 : 200);
+    }
+
+    if (route === "results") {
+      const key = process.env.ADMIN_KEY;
+      if (!key || body.key !== key) return json({ error: "forbidden" }, 403);
+      const st = await read();
+      return json({ ok: true, list: PLAYERS.map((name, i) => ({
+        name, to: st.draws[i] !== undefined ? PLAYERS[st.draws[i]] : null, wish: st.wishes[i] || "",
+      })) });
+    }
+
+    if (route === "reset") {
+      const key = process.env.ADMIN_KEY;
+      if (!key || body.key !== key) return json({ error: "forbidden" }, 403);
+      await store.setJSON("state", { wishes: {}, draws: {} });
+      return json({ ok: true });
+    }
+    return json({ error: "notfound" }, 404);
+  } catch (e) {
+    return json({ error: "server" }, 500);
+  }
+};
