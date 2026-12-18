@@ -97,8 +97,9 @@ export default async (req) => {
     }
 
     if (route === "results") {
-      const key = process.env.ADMIN_KEY;
-      if (!key || body.key !== key) return json({ error: "forbidden" }, 403);
+      const key = (process.env.ADMIN_KEY || "").trim();
+      if (!key) return json({ error: "no_key" }, 503);
+      if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
       const st = await read();
       return json({ ok: true, list: PLAYERS.map((name, i) => ({
         name, to: st.draws[i] !== undefined ? PLAYERS[st.draws[i]] : null, wish: st.wishes[i] || "",
@@ -106,8 +107,9 @@ export default async (req) => {
     }
 
     if (route === "reset") {
-      const key = process.env.ADMIN_KEY;
-      if (!key || body.key !== key) return json({ error: "forbidden" }, 403);
+      const key = (process.env.ADMIN_KEY || "").trim();
+      if (!key) return json({ error: "no_key" }, 503);
+      if (String(body.key || "").trim() !== key) return json({ error: "forbidden" }, 403);
       await store.setJSON("state", { wishes: {}, draws: {} });
       return json({ ok: true });
     }
