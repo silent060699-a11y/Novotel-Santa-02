@@ -1044,5 +1044,27 @@ $("go").onclick=async function(){
   finally{b.disabled=false;sel.disabled=false}
 };
 </script>
+<script>
+/* Đặt lại toàn bộ: báo kết quả rõ ràng */
+(function(){
+  function msg(r){
+    return r.ok?"✅ Đã đặt lại toàn bộ. Mọi người có thể bốc thăm lại từ đầu."
+      :r.error==="no_key"?"Chưa có mã quản trị trên máy chủ. Hãy thêm biến ADMIN_KEY trong Netlify rồi deploy lại."
+      :r.error==="forbidden"?"Sai mã quản trị."
+      :"Chưa đặt lại được. Hãy kiểm tra mạng và thử lại."}
+  $("reset").onclick=async function(){
+    var k=window.prompt("Mã quản trị:");if(!k)return;
+    if(!window.confirm("Xóa toàn bộ kết quả bốc thăm của mọi người?"))return;
+    var b=$("reset"),r;b.disabled=true;
+    try{r=await api("reset",{key:k.trim()})}catch(e){r={error:"net"}}
+    b.disabled=false;
+    var t=msg(r);say(t,!r.ok);window.alert(t);
+    if(r.ok){
+      ST={drawn:false};$("res").classList.add("hide");$("giftIcon").classList.remove("hide");$("go").classList.remove("hide");
+      $("rName").textContent="";updGo();load();
+    }
+  };
+})();
+</script>
 </body>
 </html>
